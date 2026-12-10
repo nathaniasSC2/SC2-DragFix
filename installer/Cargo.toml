@@ -1,0 +1,34 @@
+[package]
+name = "sc2dragfix-setup"
+version = "1.3.0"
+edition = "2021"
+license = "MIT"
+description = "Installs and removes SC2DragFix in StarCraft II"
+publish = false
+
+[[bin]]
+name = "SC2DragFix-Setup"
+path = "src/main.rs"
+
+[dependencies]
+# OpenGL (glow) instead of the default wgpu: a much smaller exe, and plenty for one window.
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "accesskit", "clipboard"] }
+rfd = "0.18"
+sha2 = "0.11"
+winreg = "0.56"
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

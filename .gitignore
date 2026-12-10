@@ -1,0 +1,6 @@
+*.log
+*.ini
+dist/
+dxvk/
+fix/build/
+installer/target/
