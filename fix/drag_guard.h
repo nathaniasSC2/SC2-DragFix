@@ -1,32 +1,9 @@
-// drag_guard.h - the decision at the heart of the fix.
+// When you press middle mouse, SC2 puts the cursor in the center of its window and scrolls by how
+// far it moves from there. The camera jumps when the game reads a position from before that:
+// either an old mouse-move was still queued, or Windows put the cursor back.
 //
-// Pure arithmetic, no Windows calls, so test_guard.cpp can check it on its own.
-//
-// When StarCraft II takes a middle press it puts the cursor on the centre of its window and from
-// then on reads every mouse position as a distance from that centre. A position that is still at
-// the press point is read as one huge drag: the camera jump. Two things hand the game such a
-// position, both in the first few milliseconds:
-//   - a mouse-move that was queued before the game centred the cursor;
-//   - Windows putting the cursor back near the press point right after the centring, when a mouse
-//     report that was already on its way lands (about a third of drags).
-//
-// So while a press is guarded, every mouse-move gets one question, asked of two positions:
-//
-//     is it nearer the press point than the centre?
-//
-//   the message's own position is  -> the message is dropped (the game never reads it)
-//   the live cursor is             -> the cursor is put on the centre
-//
-// Anything else passes untouched. No pixel tolerances: the dividing line sits half way between
-// the press point and the centre, so it scales with how far out the press was. Real hand movement
-// starts from the centre and would have to cover half that distance between two message reads to
-// be mistaken.
-//
-// The guard ends at the first clean move that comes more than guardMs after the press or after
-// the last position it had to correct. The move that ends it has been checked like every other.
-//
-// A press nearer the centre than minPressPx is not guarded. The jump there could be no bigger
-// than a frame of ordinary hand movement, and cannot be told apart from it.
+// So right after a press, anything closer to the press than to the center is bad. A bad mouse-move
+// gets dropped, a bad cursor position gets put on the center.
 
 #pragma once
 

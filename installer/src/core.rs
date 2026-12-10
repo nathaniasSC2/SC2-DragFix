@@ -12,7 +12,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 pub const RELEASE_DLL_SHA256: &str = "0d0edabbe856e9e3954c120bf48bee2b863fd2e5079bd7aad7127118cc55aa79";
-/// The DXVK that comes with Setup (dxvk\d3d9.dll next to it): x64\d3d9.dll from the official release.
+/// The zip's folder for people who install by hand. Setup installs the same files.
+const FILES: &str = "Drag and drop";
+/// The DXVK in there: x64\d3d9.dll from the official release, renamed to d3d9_real.dll.
 pub const DXVK_VERSION: &str = "3.2.1";
 pub const DXVK_SHA256: &str = "4dfa75535232d7197e20d03a04e4929883d0c8090338cd3d6a9d611d9bedb3db";
 const OURS: &str = "d3d9.dll";
@@ -391,26 +393,26 @@ impl Dll {
     }
 }
 
-/// A file next to this exe.
-fn beside_exe(rel: &str) -> Option<PathBuf> {
-    Some(std::env::current_exe().ok()?.parent()?.join(rel))
+/// A file in the zip's drag and drop folder, next to this exe.
+fn release_file(name: &str) -> Option<PathBuf> {
+    Some(std::env::current_exe().ok()?.parent()?.join(FILES).join(name))
 }
 
 /// The DXVK that came with Setup, if it is there and is the official file.
 pub fn load_dxvk() -> Option<Dll> {
-    let bytes = fs::read(beside_exe(r"dxvk\d3d9.dll")?).ok()?;
+    let bytes = fs::read(release_file(REAL)?).ok()?;
     let sha256 = sha256(&bytes);
     (sha256 == DXVK_SHA256).then_some(Dll { bytes, sha256 })
 }
 
-/// d3d9.dll from the folder this exe is in.
+/// The fix.
 pub fn load_dll() -> Result<Dll, String> {
-    let path = beside_exe("d3d9.dll").ok_or("no folder")?;
+    let path = release_file(OURS).ok_or("no folder")?;
     let bytes = fs::read(&path).map_err(|_| {
-        "d3d9.dll isn't next to this program. Unzip the whole folder first, then run Setup from there.".to_string()
+        "The \"Drag and drop\" folder isn't next to this program. Unzip everything first.".to_string()
     })?;
     if !is_fix(&path) {
-        return Err("The d3d9.dll next to this program isn't SC2DragFix.".into());
+        return Err("The d3d9.dll in the \"Drag and drop\" folder isn't SC2DragFix.".into());
     }
     let sha256 = sha256(&bytes);
     Ok(Dll { bytes, sha256 })

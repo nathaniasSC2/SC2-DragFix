@@ -4,9 +4,9 @@ Other people's work in SC2DragFix
 SC2DragFix itself is MIT licensed (see LICENSE). The release zip also contains:
 
 
-DXVK 3.2.1   dxvk\d3d9.dll
+DXVK 3.2.1   d3d9_real.dll
 ==============================================================================
-x64\d3d9.dll from the official release, unmodified.
+x64\d3d9.dll from the official release, renamed.
 https://github.com/doitsujin/dxvk/releases/tag/v3.2.1
 
                   Copyright (c) 2017 Philip Rebohle

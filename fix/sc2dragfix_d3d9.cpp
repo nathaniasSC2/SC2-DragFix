@@ -1,40 +1,16 @@
-// sc2dragfix_d3d9.cpp - in-process fix for StarCraft II's middle-mouse drag-scroll camera jump.
+// SC2DragFix: fixes the camera jump when you start a middle mouse drag in StarCraft II.
 //
-// It does NOT patch any code and does NOT use any inline-hook library. It uses two documented
-// Windows mechanisms only:
-//   1. A pass-through d3d9.dll: SC2 loads d3d9.dll by name from its folder (the way DXVK does).
-//      Every Direct3D export here is a jump stub (stubs.asm) that forwards to d3d9_real.dll
-//      (DXVK renamed, or a copy of the system d3d9.dll). This module contains no graphics code.
-//   2. A thread-scoped WH_GETMESSAGE hook (SetWindowsHookEx) on the thread that owns the game
-//      window. It runs inside that thread as it takes a message off its queue and may drop the
-//      one being retrieved. It is the documented Windows way to see a thread's messages.
+// SC2 loads d3d9.dll from its own folder. This one passes every Direct3D call on to d3d9_real.dll
+// (DXVK, or a copy of Windows' own) and watches the game's mouse messages. drag_guard.h decides
+// which ones to drop.
 //
-// THE BUG (proven by tracing): when the game takes a middle press it puts the
-// cursor on the CENTRE of its window and from then on reads each mouse position as a distance
-// from the centre (the drag), putting the cursor back there every frame. The jump happens only at
-// the start: a position that is still at the press point, hundreds of px from the centre, is read
-// as one huge drag. Such a position reaches the game two ways: a mouse-move queued before the
-// centring, and Windows putting the cursor back near the press point just after it.
-//
-// THE FIX (drag_guard.h): while a press is guarded, each mouse-move gets one question, asked of
-// the message's position and of the live cursor: is it nearer the press point than the centre?
-// A message that is, is dropped. A cursor that is, is put on the centre. Everything else passes
-// untouched, so real hand movement is never held back. Nothing is done at the press itself: the
-// game notes where the cursor is then and puts it back there on release.
-//
-// Settings: sc2dragfix_inproc.ini next to SC2_x64.exe.
-//   mode=fixhook       the fix, no logging (daily use)
-//   mode=fixhooklog    the fix, plus sc2dragfix_trace.log: every press and the mouse-moves of its
-//                      first quarter second, with what was done to each (diagnosis)
-//   mode=off           forward D3D9 and do nothing else
-//   guard_ms=40        the guard ends at the first clean move that comes this long after the
-//                      press or after the last position it had to correct
-//   min_press_px=64    a press nearer the window centre than this is not guarded
-//   hud_zone=0         1: a middle press on the bottom HUD (minimap, clock, buttons, panels) is left
-//                      completely alone - the game starts no camera drag there. Decided at the press
-//                      from the press position only. See hud_outline.h.
-//   hud_outline=       optional replacement outline, "x0,x1,y x0,x1,y ..." in percent of the window
-//   log=               optional full path for the trace log
+// Settings, in sc2dragfix_inproc.ini next to SC2_x64.exe:
+//   mode=fixhook      fixhook, fixhooklog (also writes a log) or off
+//   hud_zone=0        1 = ignore the bottom HUD (Setup turns this on)
+//   hud_outline=      your own HUD outline, see hud_outline.h
+//   guard_ms=40       how long to keep checking after the press or the last bad move
+//   min_press_px=64   ignore presses this close to the center
+//   log=              where the log goes
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>

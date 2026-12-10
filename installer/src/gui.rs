@@ -215,9 +215,9 @@ impl eframe::App for App {
                 ui.checkbox(&mut self.use_dxvk, format!("Include DXVK {} (recommended)", core::DXVK_VERSION));
             });
             ui.weak(if self.dxvk.is_some() {
-                "Untick it for a Radeon RX 5000 or 6000 card, or if the game won't start, then click Install again."
+                "Untick this if you have a Radeon RX 5000 or 6000, or if the game won't start."
             } else {
-                "The dxvk folder isn't next to this program. Unzip the whole folder first to get it."
+                "DXVK is missing from the \"Drag and drop\" folder. Unzip everything again to get it."
             });
             ui.add_space(8.0);
 

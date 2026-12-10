@@ -114,7 +114,7 @@ pub fn run(args: &[String]) -> i32 {
     };
     let dxvk = if want_dxvk { core::load_dxvk() } else { None };
     if dll.is_some() && want_dxvk && dxvk.is_none() {
-        println!("The dxvk folder isn't next to this program. Unzip the whole folder first, or add --no-dxvk.");
+        println!("DXVK is missing from the \"Drag and drop\" folder. Unzip everything again, or add --no-dxvk.");
         return 1;
     }
     let mut rc = 0;

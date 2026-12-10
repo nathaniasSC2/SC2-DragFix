@@ -1,19 +1,7 @@
-// hud_outline.h - where StarCraft II's bottom HUD is, as fractions of the game window.
+// Where SC2's bottom HUD is. The game doesn't start drags there, so the fix ignores it.
 //
-// Pure geometry, no Windows calls, so test_hud.cpp can check it on its own.
-//
-// A middle press on the HUD (minimap, clock, buttons, info panel, command card) starts no camera
-// drag in the game, so there is nothing for the fix to do there; centring the cursor on such a
-// press only gets in the way. With hud_zone=1 the fix leaves those presses completely alone.
-//
-// The decision uses the press position only, known at the press. Nothing waits to see what the
-// game does: that was tried, and it made the fix unreliable.
-//
-// The outline is a row of steps across the screen: for a press at horizontal position x, the HUD
-// starts at height y. Measured 2026-12-03 on 16:9 in-game frames of the Terran, Protoss and Zerg
-// consoles; the buttons, clock and panels sit in the same place on all three. Values are percent
-// of the window's width / height. Every cut-off sits slightly inside the HUD element, never on
-// terrain: a press on terrain must always get the fix.
+// From x0 to x1 the HUD starts at height y, in percent of a 16:9 window. Keep it off the terrain:
+// a drag started inside the outline doesn't get fixed.
 
 #pragma once
 #include <stdlib.h>

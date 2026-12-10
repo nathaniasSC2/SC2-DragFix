@@ -1,5 +1,4 @@
-// SC2DragFix Setup: puts the fix's d3d9.dll into StarCraft II's Versions\Base* folders and takes
-// it out again. It is only an installer; the fix itself is the d3d9.dll shipped next to it.
+// Copies the fix into StarCraft II's Versions\Base* folders and takes it out again.
 #![windows_subsystem = "windows"]
 
 mod cli;
